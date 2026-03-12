@@ -65,6 +65,7 @@ class Settings(BaseSettings):
     feed_radius_km: int = 5
     feed_max_items_per_section: int = 20
     feed_max_tag_sections: int = 3
+    review_window_days: int = 7
 
 
 @lru_cache
