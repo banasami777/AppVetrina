@@ -108,6 +108,17 @@ Frontend Vercel:
 - `VITE_STRIPE_PUBLISHABLE_KEY`
 - `VITE_GOOGLE_MAPS_API_KEY`
 
+Template pronti nel repo:
+
+- [backend/.env.staging.example](/home/sami/Scrivania/AppVetrina/backend/.env.staging.example)
+- [backend/.env.production.example](/home/sami/Scrivania/AppVetrina/backend/.env.production.example)
+- [frontend/.env.staging.example](/home/sami/Scrivania/AppVetrina/frontend/.env.staging.example)
+- [frontend/.env.production.example](/home/sami/Scrivania/AppVetrina/frontend/.env.production.example)
+
+Routing frontend su Vercel:
+
+- [vercel.json](/home/sami/Scrivania/AppVetrina/vercel.json) include il rewrite SPA necessario per React Router
+
 Infrastruttura esterna:
 
 - Supabase: Postgres, PostGIS, Storage bucket immagini, chiavi anon/service-role
@@ -125,3 +136,26 @@ Verifiche prima del deploy:
 - ritiro con pickup code
 - review post-ritiro
 - dashboard cliente e negoziante
+
+## Primo Deploy Guidato
+
+1. Database Supabase:
+   crea il progetto Postgres/PostGIS e recupera connection string, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+
+2. Backend Railway:
+   collega il repo, usa [backend/Dockerfile](/home/sami/Scrivania/AppVetrina/backend/Dockerfile), imposta tutte le variabili del file staging o production
+
+3. Migrazioni:
+   esegui `alembic upgrade head` sul database target prima di aprire il traffico
+
+4. Frontend Vercel:
+   collega il repo, root directory `frontend`, build command `npm run build`, output `dist`
+
+5. Dominio e CORS:
+   pubblica prima gli URL reali di backend e frontend, poi aggiorna `FRONTEND_URL`, `CORS_ORIGINS` e `VITE_API_BASE_URL`
+
+6. Stripe:
+   crea il webhook verso `https://YOUR_BACKEND/api/v1/webhooks/stripe` e salva `STRIPE_WEBHOOK_SECRET`
+
+7. Smoke test post-deploy:
+   `GET /health`, registrazione user/shop, login, creazione prodotto, prenotazione, conferma negoziante, ritiro, review
