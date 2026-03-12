@@ -12,6 +12,7 @@ node_modules/
 dist/
 .vite/
 .python_packages/
+*.tsbuildinfo
 
 # Environment
 .env
