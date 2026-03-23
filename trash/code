@@ -1,0 +1,65 @@
+Ho preparato il repo per il primo deploy.
+
+  File aggiunti:
+
+  - backend/.env.staging.example
+  - backend/.env.production.example
+  - frontend/.env.staging.example
+  - frontend/.env.production.example
+  - vercel.json
+
+  Commit finali:
+
+  - ba3cea5 feat: complete MVP implementation and deployment readiness
+  - 1420ffe chore: add deployment environment templates
+
+  Stato Git:
+
+  - pulito lato progetto
+  - restano solo i tre .docx non tracciati
+
+  Quello che non posso fare da qui:
+
+  - creare servizi su Railway/Vercel/Supabase
+  - inserire segreti reali
+  - configurare webhook Stripe live
+    perche' serve accesso ai tuoi account
+
+  Primo deploy guidato, ordine corretto:
+
+  1. Parti da staging, non da production.
+  2. Su Supabase crea il progetto e recupera:
+      - connection string Postgres
+      - SUPABASE_URL
+      - SUPABASE_ANON_KEY
+      - SUPABASE_SERVICE_ROLE_KEY
+  3. Su Railway crea il backend dal repo.
+      - root: backend
+      - usa il Dockerfile
+      - carica le variabili di backend/.env.staging.example
+  4. Appena Railway espone il servizio, esegui la migrazione:
+      - alembic upgrade head
+  5. Su Vercel crea il frontend dal repo.
+      - root: frontend
+      - build: npm run build
+      - output: dist
+      - carica le variabili di frontend/.env.staging.example
+  6. Imposta VITE_API_BASE_URL con l'URL reale Railway e aggiorna su Railway:
+      - FRONTEND_URL
+      - CORS_ORIGINS
+  7. In Stripe crea il webhook verso:
+      - https://TUO-BACKEND/api/v1/webhooks/stripe
+      - salva STRIPE_WEBHOOK_SECRET
+  8. Fai smoke test:
+      - GET /health
+      - registrazione shop
+      - creazione prodotto
+      - registrazione user
+      - prenotazione con deposito
+      - conferma negoziante
+      - ritiro con codice
+      - review
+
+  Il prossimo passo utile e' questo: mandami i domini che vuoi usare per staging e ti preparo i valori finali esatti da incollare in Railway e Vercel, senza placeholder.
+
+codex resume 019ce127-8ea2-7790-b0f0-c113f453507d
